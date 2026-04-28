@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>司法冻结预警核查 - 简单测试版</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { color: #1f2937; margin-bottom: 20px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .btn-primary { background: #409eff; color: #fff; }
+        .btn-primary:hover { background: #66b1ff; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .status { padding: 8px 12px; border-radius: 4px; margin-bottom: 15px; }
+        .status-info { background: #e6f4ff; color: #409eff; }
+        .status-success { background: #f0f9f0; color: #67c23a; }
+        .status-error { background: #fef0f0; color: #f56c6c; }
+        pre { background: #f5f7fa; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+        .direction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin: 15px 0; }
+        .direction-card { border: 2px solid #e5e7eb; border-radius: 8px; padding: 15px; cursor: pointer; }
+        .direction-card.selected { border-color: #409eff; background: #e6f7ff; }
+        .direction-card:hover { border-color: #409eff; }
+        .direction-title { font-weight: 600; margin-bottom: 8px; }
+        .direction-desc { font-size: 13px; color: #6b7280; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px; }
+        .badge-high { background: #fef0f0; color: #f56c6c; }
+        .badge-medium { background: #fdf6ec; color: #e6a23c; }
+        .badge-low { background: #f0f9f0; color: #67c23a; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .result-item { background: #f5f7fa; padding: 12px; border-radius: 6px; }
+        .result-label { font-size: 12px; color: #6b7280; }
+        .result-value { font-size: 16px; font-weight: 600; margin-top: 4px; }
+        .risk-high { color: #f56c6c; }
+        .risk-medium { color: #e6a23c; }
+        .risk-low { color: #67c23a; }
+    </style>
+</head>
+<body>
+    <h1>🔍 司法冻结预警核查 - 测试版</h1>
+    
+    <div class="card">
+        <div id="status" class="status status-info">就绪 - 点击"启动核查"开始</div>
+        
+        <div id="step1">
+            <h3>📋 案件基础信息</h3>
+            <p style="margin: 10px 0; color: #6b7280;">以下是测试用的示例数据：</p>
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">客户名称</div>
+                    <div class="result-value">XX制造有限公司</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">冻结金额</div>
+                    <div class="result-value">¥8,000,000</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">授信余额</div>
+                    <div class="result-value">¥20,000,000</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">冻结比例</div>
+                    <div class="result-value">40%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">行业</div>
+                    <div class="result-value">机械制造</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">案由</div>
+                    <div class="result-value">合同纠纷</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="step2" style="display: none;">
+            <h3>🎯 推荐核查方向</h3>
+            <p style="margin: 10px 0; color: #6b7280;">请选择需要核查的方向（可多选）：</p>
+            <div id="directions" class="direction-grid"></div>
+        </div>
+        
+        <div id="step3" style="display: none;">
+            <h3>✅ 核查结果</h3>
+            <div id="findings"></div>
+        </div>
+        
+        <div id="step4" style="display: none;">
+            <h3>📊 风险评估</h3>
+            <div id="risk-result"></div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <button id="btnStart" class="btn btn-primary" onclick="startSession()">🚀 启动核查</button>
+            <button id="btnConfirm" class="btn btn-primary" onclick="executeDirections()" style="display: none;">✅ 执行选中方向</button>
+            <button id="btnFinalize" class="btn btn-primary" onclick="finalize()" style="display: none;">📊 生成风险评估</button>
+            <button id="btnReset" class="btn" onclick="reset()">🔄 重置</button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>🔧 调试日志</h3>
+        <pre id="log">等待开始...</pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let sessionId = null;
+        let currentContext = null;
+        let allDirections = [];
+        let selectedDirectionIds = [];
+        
+        function log(msg) {
+            const time = new Date().toLocaleTimeString();
+            const logEl = document.getElementById('log');
+            logEl.textContent = `[${time}] ${msg}\n` + logEl.textContent;
+        }
+        
+        function setStatus(text, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = text;
+            statusEl.className = `status status-${type}`;
+        }
+        
+        async function startSession() {
+            log('启动核查会话...');
+            setStatus('正在启动核查...', 'info');
+            
+            document.getElementById('btnStart').disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/agent/handle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: 'test-session-' + Date.now(),
+                        action: 'start',
+                        context: {},
+                        form_data: {
+                            customer_name: 'XX制造有限公司',
+                            freeze_amount: 8000000,
+                            credit_balance: 20000000,
+                            freeze_ratio: 0.4,
+                            industry: '机械制造',
+                            case_type: '合同纠纷'
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                log('收到响应: ' + JSON.stringify(data, null, 2));
+                
+                sessionId = data.session_id;
+                currentContext = data.context_update;
+                allDirections = data.payload.directions || [];
+                
+                // 显示方向选择
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+                renderDirections(allDirections);
+                
+                document.getElementById('btnStart').style.display = 'none';
+                document.getElementById('btnConfirm').style.display = 'inline-block';
+                
+                setStatus('请选择核查方向', 'info');
+                log('会话启动成功，收到 ' + allDirections.length + ' 个核查方向');
+                
+            } catch (error) {
+                log('错误: ' + error.message);
+                setStatus('启动失败: ' + error.message, 'error');
+                document.getElementById('btnStart').disabled = false;
+            }
+        }
+        
+        function renderDirections(directions) {
+            const container = document.getElementById('directions');
+            container.innerHTML = directions.map(dir => `
+                <div class="direction-card" data-id="${dir.id}" onclick="toggleDirection('${dir.id}')">
+                    <div class="direction-title">
+                        <span class="badge badge-${dir.priority}">${dir.priority === 'high' ? '高' : dir.priority === 'medium' ? '中' : '低'}</span>
+                        ${dir.title}
+                    </div>
+                    <div class="direction-desc">${dir.description || ''}</div>
+                </div>
+            `).join('');
+        }
+        
+        function toggleDirection(id) {
+            const idx = selectedDirectionIds.indexOf(id);
+            if (idx >= 0) {
+                selectedDirectionIds.splice(idx, 1);
+            } else {
+                selectedDirectionIds.push(id);
+            }
+            
+            // 更新UI
+            document.querySelectorAll('.direction-card').forEach(card => {
+                if (selectedDirectionIds.includes(card.dataset.id)) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            log('已选择 ' + selectedDirectionIds.length + ' 个方向');
+        }
+        
+        async function executeDirections() {
+            if (selectedDirectionIds.length === 0) {
+                alert('请至少选择一个核查方向');
+                return;
+            }
+            
+            log('执行核查方向: ' + selectedDirectionIds.join(', '));
+            setStatus('正在执行核查...', 'info');
+            document.getElementById('btnConfirm').disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/agent/handle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        action: 'select_directions',
+                        context: currentContext,
+                        form_data: {
+                            selected_direction_ids: selectedDirectionIds
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                log('收到响应: ' + JSON.stringify(data, null, 2));
+                
+                currentContext = data.context_update;
+                
+                // 显示核查结果
+                document.getElementById('step2').style.display = 'none';
+                document.getElementById('step3').style.display = 'block';
+                renderFindings(data.payload.findings || []);
+                
+                document.getElementById('btnConfirm').style.display = 'none';
+                document.getElementById('btnFinalize').style.display = 'inline-block';
+                
+                setStatus('核查完成，点击生成风险评估', 'success');
+                
+            } catch (error) {
+                log('错误: ' + error.message);
+                setStatus('执行失败: ' + error.message, 'error');
+                document.getElementById('btnConfirm').disabled = false;
+            }
+        }
+        
+        function renderFindings(findings) {
+            const container = document.getElementById('findings');
+            container.innerHTML = findings.map(f => `
+                <div class="result-item">
+                    <div class="result-label">${f.title}</div>
+                    <div class="result-value">${JSON.stringify(f.result)}</div>
+                </div>
+            `).join('');
+        }
+        
+        async function finalize() {
+            log('生成风险评估...');
+            setStatus('正在生成风险评估...', 'info');
+            document.getElementById('btnFinalize').disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/agent/handle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        action: 'finalize',
+                        context: currentContext,
+                        form_data: {}
+                    })
+                });
+                
+                const data = await response.json();
+                log('收到响应: ' + JSON.stringify(data, null, 2));
+                
+                // 显示风险评估结果
+                document.getElementById('step3').style.display = 'none';
+                document.getElementById('step4').style.display = 'block';
+                renderRiskResult(data.payload);
+                
+                document.getElementById('btnFinalize').style.display = 'none';
+                
+                setStatus('评估完成！', 'success');
+                
+            } catch (error) {
+                log('错误: ' + error.message);
+                setStatus('评估失败: ' + error.message, 'error');
+                document.getElementById('btnFinalize').disabled = false;
+            }
+        }
+        
+        function renderRiskResult(payload) {
+            const container = document.getElementById('risk-result');
+            const riskLevel = payload.risk_level || 'unknown';
+            const riskClass = riskLevel === 'high' ? 'risk-high' : riskLevel === 'medium' ? 'risk-medium' : 'risk-low';
+            
+            container.innerHTML = `
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">综合评分</div>
+                        <div class="result-value ${riskClass}">${payload.score}分</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">风险等级</div>
+                        <div class="result-value ${riskClass}">${riskLevel === 'high' ? '高风险' : riskLevel === 'medium' ? '中风险' : '低风险'}</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>触发规则：</h4>
+                    <ul>
+                        ${(payload.matched_rules || []).map(r => `<li>${r.name || r.id}</li>`).join('')}
+                    </ul>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>建议：</h4>
+                    <p>${payload.suggestions || '暂无建议'}</p>
+                </div>
+            `;
+        }
+        
+        function reset() {
+            location.reload();
+        }
+        
+        log('页面加载完成，点击"启动核查"开始测试');
+    </script>
+</body>
+</html>

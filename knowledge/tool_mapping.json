@@ -1,0 +1,63 @@
+{
+  "tool_mapping": {
+    "core_account_check": [
+      {
+        "tool": "mcp.account_service",
+        "action": "get_account_profile",
+        "description": "获取账户基本信息"
+      },
+      {
+        "tool": "mcp.transaction_service",
+        "action": "analyze_cashflow_share",
+        "description": "分析账户现金流占比"
+      }
+    ],
+    "freeze_history_check": [
+      {
+        "tool": "mcp.freeze_service",
+        "action": "get_freeze_history",
+        "description": "获取历史冻结记录"
+      }
+    ],
+    "execution_stage_check": [
+      {
+        "tool": "mcp.case_service",
+        "action": "get_case_stage",
+        "description": "获取案件阶段信息"
+      }
+    ],
+    "repayment_source_check": [
+      {
+        "tool": "mcp.loan_service",
+        "action": "get_repayment_plan",
+        "description": "获取还款计划"
+      },
+      {
+        "tool": "mcp.transaction_service",
+        "action": "analyze_repayment_source",
+        "description": "分析还款来源"
+      }
+    ],
+    "cashflow_anomaly_check": [
+      {
+        "tool": "mcp.transaction_service",
+        "action": "detect_large_return_anomalies",
+        "description": "检测大额回款异常"
+      }
+    ],
+    "guarantee_check": [
+      {
+        "tool": "mcp.guarantee_service",
+        "action": "get_guarantee_list",
+        "description": "获取对外担保列表"
+      }
+    ],
+    "industry_risk_check": [
+      {
+        "tool": "mcp.industry_service",
+        "action": "get_industry_risk_level",
+        "description": "获取行业风险等级"
+      }
+    ]
+  }
+}

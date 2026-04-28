@@ -1,0 +1,101 @@
+{
+  "base_score": 75,
+  "thresholds": {
+    "high": 60,
+    "medium": 80
+  },
+  "rules": [
+    {
+      "id": "core_account_frozen",
+      "name": "核心账户被冻结",
+      "description": "冻结账户为客户核心结算账户，影响日常经营",
+      "condition": "is_core_account == true",
+      "score_delta": -20,
+      "level": "high",
+      "suggestion": "暂停新增授信，加强账户监控"
+    },
+    {
+      "id": "execution_stage",
+      "name": "案件已进入执行阶段",
+      "description": "司法冻结已进入执行阶段，资金可能被划扣",
+      "condition": "is_execution == true",
+      "score_delta": -15,
+      "level": "high",
+      "suggestion": "要求补充担保，启动预警机制"
+    },
+    {
+      "id": "multiple_freezes",
+      "name": "近6个月存在多次冻结",
+      "description": "客户近期存在多次司法冻结记录，风险持续",
+      "condition": "freeze_count_6m >= 2",
+      "score_delta": -15,
+      "level": "high",
+      "suggestion": "持续跟踪司法进展，定期复核"
+    },
+    {
+      "id": "high_freeze_ratio",
+      "name": "冻结比例超过50%",
+      "description": "冻结金额占授信余额比例超过50%",
+      "condition": "freeze_ratio > 0.5",
+      "score_delta": -10,
+      "level": "medium",
+      "suggestion": "加强账户监控，关注资金变动"
+    },
+    {
+      "id": "repayment_affected",
+      "name": "还款来源受到影响",
+      "description": "近期贷款还款来源可能受到冻结影响",
+      "condition": "repayment_affected == true",
+      "score_delta": -15,
+      "level": "high",
+      "suggestion": "重新评估还款计划，要求补充还款来源证明"
+    },
+    {
+      "id": "cashflow_anomaly",
+      "name": "现金流存在异常",
+      "description": "近3个月大额回款存在异常",
+      "condition": "large_return_anomaly == true",
+      "score_delta": -10,
+      "level": "medium",
+      "suggestion": "深入核查资金往来，关注关联交易"
+    },
+    {
+      "id": "large_guarantee",
+      "name": "存在大额对外担保",
+      "description": "对外担保金额超过授信余额50%",
+      "condition": "total_guarantee_amount > credit_balance * 0.5",
+      "score_delta": -10,
+      "level": "medium",
+      "suggestion": "评估担保风险，要求补充说明"
+    },
+    {
+      "id": "high_risk_industry",
+      "name": "高风险行业",
+      "description": "客户所在行业为当前高风险行业",
+      "condition": "industry_risk_level == 'high'",
+      "score_delta": -5,
+      "level": "low",
+      "suggestion": "关注行业动态，纳入重点监控"
+    }
+  ],
+  "suggestions": {
+    "high": [
+      "暂停新增授信",
+      "加强账户监控",
+      "要求补充担保",
+      "启动预警机制",
+      "持续跟踪司法进展"
+    ],
+    "medium": [
+      "加强账户监控",
+      "持续跟踪司法进展",
+      "定期复核",
+      "关注资金变动"
+    ],
+    "low": [
+      "纳入常规监控",
+      "保持关注",
+      "定期回访"
+    ]
+  }
+}

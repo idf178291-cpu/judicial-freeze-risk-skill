@@ -1,0 +1,67 @@
+{
+  "directions": [
+    {
+      "id": "core_account_check",
+      "title": "核查冻结账户是否为核心结算账户",
+      "category": "account_impact",
+      "priority": "high",
+      "description": "判断冻结账户是否承担主要收付款功能，分析对日常经营的影响程度",
+      "recommended": true,
+      "trigger_conditions": ["freeze_amount > 1000000"]
+    },
+    {
+      "id": "freeze_history_check",
+      "title": "核查近6个月是否存在多次冻结",
+      "category": "history",
+      "priority": "high",
+      "description": "识别冻结是否具有持续性，判断客户是否面临系统性风险",
+      "recommended": true,
+      "trigger_conditions": []
+    },
+    {
+      "id": "execution_stage_check",
+      "title": "核查案件是否已进入执行阶段",
+      "category": "litigation_stage",
+      "priority": "high",
+      "description": "判断冻结是保全措施还是执行措施，评估资金被划扣的风险",
+      "recommended": true,
+      "trigger_conditions": []
+    },
+    {
+      "id": "repayment_source_check",
+      "title": "核查近期贷款还款来源是否受到影响",
+      "category": "repayment",
+      "priority": "high",
+      "description": "分析未来1-3个月还款来源，评估违约风险",
+      "recommended": true,
+      "trigger_conditions": ["credit_balance > 0"]
+    },
+    {
+      "id": "cashflow_anomaly_check",
+      "title": "核查近3个月大额回款是否存在异常",
+      "category": "cashflow",
+      "priority": "medium",
+      "description": "分析回款是否异常，识别资金转移或抽逃迹象",
+      "recommended": false,
+      "trigger_conditions": []
+    },
+    {
+      "id": "guarantee_check",
+      "title": "核查客户对外担保情况",
+      "category": "guarantee",
+      "priority": "medium",
+      "description": "分析客户是否存在大额对外担保，评估或有负债风险",
+      "recommended": false,
+      "trigger_conditions": ["credit_balance > 10000000"]
+    },
+    {
+      "id": "industry_risk_check",
+      "title": "核查客户所在行业风险状况",
+      "category": "industry",
+      "priority": "low",
+      "description": "分析客户所属行业整体风险状况，评估系统性影响",
+      "recommended": false,
+      "trigger_conditions": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.DS_Store
+*.swp
+*.swo
+
+__pycache__/
+*.pyc
+
+venv/
+
+skill.log
+skill.pid
+

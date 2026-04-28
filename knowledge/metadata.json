@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "name": "judicial-freeze-risk-skill",
+    "version": "2.0.0",
+    "description": "司法冻结预警核查技能",
+    "type": "workflow",
+    "mode": "exploration"
+  }
+}

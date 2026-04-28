@@ -1,0 +1,63 @@
+{
+  "templates": {
+    "risk_assessment": {
+      "name": "风险评估报告",
+      "sections": [
+        "summary",
+        "findings",
+        "risk_analysis",
+        "suggestions"
+      ]
+    },
+    "finding_report": {
+      "name": "核查发现报告",
+      "fields": [
+        "direction_id",
+        "title",
+        "summary",
+        "risk_signal",
+        "evidence"
+      ]
+    }
+  },
+  "prompts": {
+    "risk_assessment": """请基于以下司法冻结预警信息，进行专业的风险评估：
+
+【基础事实】
+- 客户名称: {customer_name}
+- 冻结金额: {freeze_amount:,} 元
+- 授信余额: {credit_balance:,} 元
+- 冻结比例: {freeze_ratio:.2%}
+
+【规则评估结果】
+- 风险等级: {risk_level}
+- 综合得分: {score}
+- 触发规则: {matched_rules}
+
+【核查发现】
+{findings}
+
+请提供：
+1. 深度风险分析（结合业务场景）
+2. 具体处置建议（可操作性强）
+3. 需要持续关注的要点
+4. 预计影响时间范围
+
+以 JSON 格式输出。""",
+
+    "direction_planning": """请基于以下客户信息，推荐核查方向：
+
+【基础事实】
+{base_facts}
+
+【可选核查方向】
+{available_directions}
+
+请分析：
+1. 哪些方向最相关？
+2. 推荐的执行顺序？
+3. 每个方向的预期产出？
+
+以 JSON 格式输出。"""
+  }
+}
